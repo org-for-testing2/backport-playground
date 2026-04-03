@@ -1,0 +1,27 @@
+name: On Push
+
+on:
+  pull_request_target:
+    types: [closed]
+    branches:
+    - main
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+
+  backport:
+    name: Backport pull request
+    runs-on: ubuntu-24.04
+    if: github.event.pull_request.merged
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create backport pull requests
+        uses: mvlassis/backport-action@add-reviewers-input
+        with:
+          add_reviewers: ckfbot
+          add_team_reviewers: sample-team
+          github_token: ${{ secrets.GH_TOKEN }}
+          experimental: '{"conflict_resolution": "draft_commit_conflicts"}'
